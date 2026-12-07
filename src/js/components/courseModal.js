@@ -2,7 +2,7 @@
 import { appState } from '../state.js';
 import { showToast } from './toast.js';
 
-export function openCourseModal(course) {
+export function openCourseModal(course, focusSection = '') {
   const existingModal = document.getElementById('course-modal-root');
   if (existingModal) {
     existingModal.remove();
@@ -92,7 +92,7 @@ export function openCourseModal(course) {
 
           <!-- YouTube Videos & Playlists Section -->
           ${videoTutorials.length > 0 ? `
-            <div style="margin-bottom: 26px;">
+            <div id="course-youtube-section" style="margin-bottom: 26px;">
               <h4 style="margin-bottom: 12px; font-size: 1.05rem; display: flex; align-items: center; gap: 8px;">
                 <span>📺</span> Free YouTube Videos &amp; Playlists
               </h4>
@@ -115,7 +115,7 @@ export function openCourseModal(course) {
 
           <!-- Free Learning Resources & Platforms Section -->
           ${freeResources.length > 0 ? `
-            <div style="margin-bottom: 24px;">
+            <div id="course-resources-section" style="margin-bottom: 24px;">
               <h4 style="margin-bottom: 12px; font-size: 1.05rem; display: flex; align-items: center; gap: 8px;">
                 <span>📚</span> Other Free Learning Resources &amp; Tools
               </h4>
@@ -213,6 +213,14 @@ export function openCourseModal(course) {
 
   renderModal();
   document.body.appendChild(modalRoot);
+
+  if (focusSection === 'youtube') {
+    const ytSec = modalRoot.querySelector('#course-youtube-section');
+    if (ytSec) ytSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else if (focusSection === 'resources') {
+    const resSec = modalRoot.querySelector('#course-resources-section');
+    if (resSec) resSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 window.openCourseModal = openCourseModal;

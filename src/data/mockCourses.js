@@ -18,24 +18,24 @@ export const initialCourses = [
     linkedJobCategories: ['Design', 'Social Media', 'Marketing'],
     videoTutorials: [
       {
-        title: 'Canva Official YouTube Channel & Beginner Tutorials',
+        title: 'Canva Full Tutorial for Beginners',
+        channel: 'YouTube Video Course',
+        duration: 'Full Tutorial',
+        type: 'YouTube Video',
+        url: 'https://www.youtube.com/watch?v=G6DmDqYLWL8'
+      },
+      {
+        title: 'Canva Official YouTube Playlists',
         channel: 'Canva Official',
         duration: 'Playlist',
-        type: 'YouTube Channel',
+        type: 'YouTube Playlist',
         url: 'https://www.youtube.com/@canva/playlists'
       },
       {
-        title: 'Canva Full Course for Beginners (Step-by-Step)',
-        channel: 'YouTube Search · Curated',
-        duration: '2h 15m',
-        type: 'Full Video',
-        url: 'https://www.youtube.com/results?search_query=canva+full+course+for+beginners'
-      },
-      {
         title: 'Instagram Carousel & Brand Kit Design in Canva',
-        channel: 'YouTube Search · Curated',
+        channel: 'YouTube Tutorials',
         duration: '35 mins',
-        type: 'Tutorial',
+        type: 'YouTube Guide',
         url: 'https://www.youtube.com/results?search_query=canva+instagram+carousel+design+tutorial'
       }
     ],
@@ -434,25 +434,25 @@ export const initialCourses = [
     linkedJobCategories: ['Video Editing', 'Social Media'],
     videoTutorials: [
       {
-        title: 'CapCut Official Tutorials & Editing Tips',
+        title: 'CapCut Video Editing Full Course for Beginners',
+        channel: 'YouTube Full Course',
+        duration: 'Full Course',
+        type: 'YouTube Video',
+        url: 'https://www.youtube.com/watch?v=qfHX2cNA4MY'
+      },
+      {
+        title: 'CapCut Mobile & Reels Masterclass',
+        channel: 'YouTube Video Course',
+        duration: 'Masterclass',
+        type: 'YouTube Video',
+        url: 'https://www.youtube.com/watch?v=n7z5J3N3LRK'
+      },
+      {
+        title: 'CapCut Official Tutorials & Playlists',
         channel: 'CapCut Official',
         duration: 'Playlist',
-        type: 'YouTube Channel',
+        type: 'YouTube Playlist',
         url: 'https://www.youtube.com/@CapCutofficial/playlists'
-      },
-      {
-        title: 'CapCut Video Editing Full Course for Beginners (PC & Mobile)',
-        channel: 'YouTube Search · Curated',
-        duration: '1h 45m',
-        type: 'Full Course',
-        url: 'https://www.youtube.com/results?search_query=capcut+video+editing+full+course+beginners'
-      },
-      {
-        title: 'Premiere Pro Free Beginner Course (Reels & YouTube)',
-        channel: 'YouTube Search · Curated',
-        duration: '2h 30m',
-        type: 'Full Course',
-        url: 'https://www.youtube.com/results?search_query=premiere+pro+full+course+for+beginners'
       }
     ],
     freeResources: [
@@ -630,25 +630,25 @@ export const initialCourses = [
     linkedJobCategories: ['Design', 'Development'],
     videoTutorials: [
       {
+        title: 'Figma Tutorial for UI Design - Full Course',
+        channel: 'freeCodeCamp.org',
+        duration: '10 hours',
+        type: 'YouTube Course',
+        url: 'https://www.youtube.com/watch?v=FTFaQWZBqQ8'
+      },
+      {
+        title: 'Figma Web Design Tutorial for Beginners',
+        channel: 'freeCodeCamp.org',
+        duration: '2.5 hours',
+        type: 'YouTube Video',
+        url: 'https://www.youtube.com/watch?v=jk1t0kEAEoo'
+      },
+      {
         title: 'Figma Official Beginners Tutorial Playlist',
         channel: 'Figma Official',
         duration: 'Playlist',
         type: 'YouTube Playlist',
         url: 'https://www.youtube.com/@Figma/playlists'
-      },
-      {
-        title: 'Figma Tutorial for UI Design - Full Course (freeCodeCamp)',
-        channel: 'freeCodeCamp.org',
-        duration: 'Full Course',
-        type: 'YouTube Course',
-        url: 'https://www.youtube.com/results?search_query=Figma+Tutorial+for+UI+Design+freeCodeCamp'
-      },
-      {
-        title: 'Figma Auto Layout & Components Masterclass',
-        channel: 'YouTube Search · Curated',
-        duration: '40 mins',
-        type: 'Tutorial',
-        url: 'https://www.youtube.com/results?search_query=figma+auto+layout+components+tutorial'
       }
     ],
     freeResources: [
@@ -728,25 +728,25 @@ export const initialCourses = [
     linkedJobCategories: ['Development', 'Data'],
     videoTutorials: [
       {
-        title: 'Python for Everybody — Full Course (freeCodeCamp)',
+        title: 'Python for Beginners – Full Course',
+        channel: 'freeCodeCamp.org',
+        duration: '4.5 hours',
+        type: 'YouTube Course',
+        url: 'https://www.youtube.com/watch?v=rfscVS0vtbw'
+      },
+      {
+        title: 'Python Tutorial with Mini-Projects',
+        channel: 'freeCodeCamp.org',
+        duration: 'Full Video',
+        type: 'YouTube Video',
+        url: 'https://www.youtube.com/watch?v=kpjuY2MKxCc'
+      },
+      {
+        title: 'freeCodeCamp Python & Coding Playlists',
         channel: 'freeCodeCamp.org',
         duration: 'Playlist',
-        type: 'YouTube Course',
+        type: 'YouTube Playlist',
         url: 'https://www.youtube.com/@freecodecamp/playlists'
-      },
-      {
-        title: 'Python Beginner Crash Course & Automation Scripts',
-        channel: 'YouTube Search · Curated',
-        duration: '2h 30m',
-        type: 'Full Video',
-        url: 'https://www.youtube.com/results?search_query=python+full+course+for+beginners+freecodecamp'
-      },
-      {
-        title: 'Python Web Scraping with BeautifulSoup & Requests',
-        channel: 'YouTube Search · Curated',
-        duration: '45 mins',
-        type: 'Project Tutorial',
-        url: 'https://www.youtube.com/results?search_query=python+web+scraping+beautifulsoup+tutorial'
       }
     ],
     freeResources: [
