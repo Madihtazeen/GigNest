@@ -251,9 +251,7 @@ export function renderJobDetailView(jobId) {
   const launchCourseBtn = container.querySelector('#launch-recommended-course-btn');
   if (launchCourseBtn && recommendedCourse) {
     launchCourseBtn.onclick = () => {
-      if (window.openCourseModal) {
-        window.openCourseModal(recommendedCourse);
-      }
+      window.location.hash = `#course/${recommendedCourse.id}`;
     };
   }
 

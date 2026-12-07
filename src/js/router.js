@@ -5,6 +5,7 @@ import { renderHomeView } from './views/homeView.js';
 import { renderJobsView } from './views/jobsView.js';
 import { renderJobDetailView } from './views/jobDetailView.js';
 import { renderLearnView } from './views/learnView.js';
+import { renderCourseDetailView } from './views/courseDetailView.js';
 import { renderDashboardView } from './views/dashboardView.js';
 import { renderApplicationsView } from './views/applicationsView.js';
 import { renderWorkView } from './views/workView.js';
@@ -18,11 +19,12 @@ export class Router {
     this.headerContainer = document.getElementById('app-header');
     this.mainContainer = document.getElementById('app-main');
     this.bottomNavContainer = document.getElementById('app-bottom-nav');
+    this.currentRoute = 'home';
 
     window.addEventListener('hashchange', () => this.handleRoute());
     appState.subscribe(() => {
-      // Re-render navigation state if role or badges change
-      this.updateNavbar();
+      // Re-render navigation state if role, auth, or badges change
+      this.updateNavbar(this.currentRoute);
     });
   }
 
@@ -61,6 +63,10 @@ export class Router {
     } else if (path === 'learn') {
       activeRoute = 'learn';
       viewElement = renderLearnView();
+    } else if (path.startsWith('course/')) {
+      activeRoute = 'learn';
+      const courseId = path.replace('course/', '');
+      viewElement = renderCourseDetailView(courseId);
     } else if (path === 'dashboard') {
       activeRoute = 'dashboard';
       viewElement = renderDashboardView();
@@ -88,6 +94,7 @@ export class Router {
     }
 
     // Render view
+    this.currentRoute = activeRoute;
     this.updateNavbar(activeRoute);
     this.mainContainer.innerHTML = '';
     this.mainContainer.appendChild(viewElement);

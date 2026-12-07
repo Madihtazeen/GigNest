@@ -9,7 +9,38 @@ export function renderProfileView() {
   container.style.paddingBottom = '80px';
 
   function renderProfile() {
+    const isAuthenticated = appState.isAuthenticated();
+    if (!isAuthenticated) {
+      container.innerHTML = `
+        <div class="empty-state" style="background: var(--surface-white); border-radius: var(--radius-xl); border: 1px solid var(--border-subtle); padding: 48px 24px; max-width: 520px; box-shadow: var(--shadow-sm);">
+          <div class="empty-state-icon">🔐</div>
+          <h2 style="font-size: 1.5rem; margin-bottom: 8px;">Sign in to view your profile</h2>
+          <p style="color: var(--text-secondary); margin-bottom: 24px;">
+            Log in or create a free GigNest account to manage your student portfolio, verified skill badges, and applications.
+          </p>
+          <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline" id="profile-login-btn">Log In</button>
+            <button type="button" class="btn btn-primary" id="profile-signup-btn">Sign Up Free 🚀</button>
+          </div>
+        </div>
+      `;
+      container.querySelector('#profile-login-btn').onclick = () => {
+        if (window.openAuthModal) window.openAuthModal('login');
+      };
+      container.querySelector('#profile-signup-btn').onclick = () => {
+        if (window.openAuthModal) window.openAuthModal('signup');
+      };
+      return;
+    }
+
     const user = appState.getState().user;
+    const initials = (user.name || 'PS')
+      .split(' ')
+      .filter(Boolean)
+      .map(p => p[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
 
     container.innerHTML = `
       <!-- Profile Header Card -->
@@ -17,7 +48,7 @@ export function renderProfileView() {
         <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
           <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 20px;">
             <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--brand-primary), var(--brand-deep)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; box-shadow: var(--shadow-md); flex-shrink: 0;">
-              PS
+              ${initials}
             </div>
             <div style="min-width: 0;">
               <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 4px;">
@@ -33,13 +64,16 @@ export function renderProfileView() {
             </div>
           </div>
 
-          <!-- Edit Profile Action -->
-          <div style="display: flex; gap: 10px;">
+          <!-- Edit Profile & Sign Out Actions -->
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
             <button class="btn btn-secondary btn-sm" id="edit-profile-btn">
               ✏️ Edit Profile
             </button>
             <button class="btn btn-primary btn-sm" id="add-project-btn">
               + Add Portfolio Piece
+            </button>
+            <button class="btn btn-outline btn-sm" id="profile-signout-btn" style="border-color: var(--danger); color: var(--danger);">
+              🚪 Sign Out
             </button>
           </div>
         </div>
@@ -155,6 +189,15 @@ export function renderProfileView() {
     addProjBtns.forEach(btn => {
       if (btn) btn.onclick = openAddProjectModal;
     });
+
+    const signoutBtn = container.querySelector('#profile-signout-btn');
+    if (signoutBtn) {
+      signoutBtn.onclick = () => {
+        appState.signOut();
+        showToast('Signed out of GigNest', 'info');
+        renderProfile();
+      };
+    }
   }
 
   function openEditProfileModal(user) {

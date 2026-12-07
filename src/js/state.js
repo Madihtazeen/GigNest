@@ -5,6 +5,25 @@ import { initialStudentProfile, initialApplications, initialActiveWork, initialE
 
 const STORAGE_KEY = 'gignest_app_state_v1';
 
+const DEFAULT_ACCOUNTS = [
+  {
+    name: 'Priya Sharma',
+    email: 'priya.sharma@du.ac.in',
+    password: 'password123',
+    role: 'student',
+    university: 'Delhi University · B.Des 3rd Year',
+    title: 'Visual Design & Communication Student'
+  },
+  {
+    name: 'Rohan Mehta',
+    email: 'rohan@zomatolive.in',
+    password: 'password123',
+    role: 'employer',
+    university: 'Zomato Live & Events',
+    title: 'Campus Outreach Lead'
+  }
+];
+
 class AppState {
   constructor() {
     this.listeners = [];
@@ -17,6 +36,7 @@ class AppState {
       if (saved) {
         const parsed = JSON.parse(saved);
         parsed.courses = this.mergeCoursesWithDefaults(parsed.courses || []);
+        parsed.auth = this.mergeAuthWithDefaults(parsed.auth);
         return parsed;
       }
     } catch (e) {
@@ -26,7 +46,12 @@ class AppState {
     // Default state
     return {
       role: 'student', // 'student' | 'employer'
-      user: { ...initialStudentProfile },
+      auth: {
+        isAuthenticated: true,
+        currentEmail: 'priya.sharma@du.ac.in',
+        accounts: DEFAULT_ACCOUNTS.map(a => ({ ...a }))
+      },
+      user: { ...initialStudentProfile, email: 'priya.sharma@du.ac.in' },
       jobs: [...initialJobs],
       savedJobIds: ['job-1', 'job-6'],
       courses: initialCourses.map(c => ({ ...c, modules: c.modules.map(m => ({ ...m })) })),
@@ -34,6 +59,26 @@ class AppState {
       activeWork: [...initialActiveWork],
       earnings: { ...initialEarnings },
       messages: [...initialMessages]
+    };
+  }
+
+  mergeAuthWithDefaults(savedAuth) {
+    if (!savedAuth || typeof savedAuth !== 'object') {
+      return {
+        isAuthenticated: true,
+        currentEmail: 'priya.sharma@du.ac.in',
+        accounts: DEFAULT_ACCOUNTS.map(a => ({ ...a }))
+      };
+    }
+    const existingEmails = new Set((savedAuth.accounts || []).map(a => a.email.toLowerCase()));
+    const mergedAccounts = [
+      ...(savedAuth.accounts || []),
+      ...DEFAULT_ACCOUNTS.filter(da => !existingEmails.has(da.email.toLowerCase())).map(a => ({ ...a }))
+    ];
+    return {
+      isAuthenticated: savedAuth.isAuthenticated !== undefined ? savedAuth.isAuthenticated : true,
+      currentEmail: savedAuth.currentEmail || 'priya.sharma@du.ac.in',
+      accounts: mergedAccounts
     };
   }
 
@@ -90,6 +135,77 @@ class AppState {
 
   getRole() {
     return this.state.role;
+  }
+
+  isAuthenticated() {
+    return Boolean(this.state.auth?.isAuthenticated);
+  }
+
+  getAuth() {
+    return this.state.auth;
+  }
+
+  login(email, password) {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const accounts = this.state.auth?.accounts || [];
+    const match = accounts.find(a => a.email.toLowerCase() === cleanEmail);
+    if (!match || match.password !== password) {
+      return { ok: false, error: 'Invalid email or password. Please check your credentials or use a demo account.' };
+    }
+
+    this.state.auth.isAuthenticated = true;
+    this.state.auth.currentEmail = match.email;
+    this.state.role = match.role || 'student';
+    this.state.user = {
+      ...this.state.user,
+      name: match.name,
+      email: match.email,
+      university: match.university || this.state.user.university,
+      title: match.title || this.state.user.title
+    };
+    this.saveState();
+    return { ok: true, account: match };
+  }
+
+  signup({ name, email, password, role = 'student', organization = '' }) {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const accounts = this.state.auth?.accounts || [];
+    if (accounts.some(a => a.email.toLowerCase() === cleanEmail)) {
+      return { ok: false, error: 'An account with this email already exists. Please log in instead.' };
+    }
+
+    const newAccount = {
+      name: name.trim(),
+      email: email.trim(),
+      password,
+      role,
+      university: organization.trim() || (role === 'employer' ? 'Verified Startup Partner' : 'Indian College Student'),
+      title: role === 'employer' ? 'Hiring Manager' : 'Student Creator & Freelancer'
+    };
+
+    this.state.auth.accounts.push(newAccount);
+    this.state.auth.isAuthenticated = true;
+    this.state.auth.currentEmail = newAccount.email;
+    this.state.role = role;
+    this.state.user = {
+      ...this.state.user,
+      name: newAccount.name,
+      email: newAccount.email,
+      university: newAccount.university,
+      title: newAccount.title
+    };
+    this.saveState();
+    return { ok: true, account: newAccount };
+  }
+
+  signOut() {
+    if (!this.state.auth) {
+      this.state.auth = { isAuthenticated: false, currentEmail: '', accounts: DEFAULT_ACCOUNTS.map(a => ({ ...a })) };
+    } else {
+      this.state.auth.isAuthenticated = false;
+      this.state.auth.currentEmail = '';
+    }
+    this.saveState();
   }
 
   getJobs() {

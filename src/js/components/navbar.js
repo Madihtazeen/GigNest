@@ -1,10 +1,14 @@
-// Navigation Bar Component & Mobile Bottom Bar
+// Navigation Bar Component, Auth Menu & Mobile Bottom Bar
 import { appState } from '../state.js';
 import { openPostJobModal } from './postJobModal.js';
+import { openAuthModal } from './authModal.js';
+import { showToast } from './toast.js';
 
 export function renderNavbar(activeRoute = 'home') {
   const currentRole = appState.getRole();
+  const isAuthenticated = appState.isAuthenticated();
   const user = appState.getState().user;
+  const userEmail = appState.getAuth()?.currentEmail || user.email || '';
   const firstName = (user.name || 'Student').split(' ')[0];
   const initials = (user.name || 'PS')
     .split(' ')
@@ -34,13 +38,13 @@ export function renderNavbar(activeRoute = 'home') {
       <ul class="nav-links">
         <li><a href="#home" class="nav-link ${activeRoute === 'home' ? 'active' : ''}">Home</a></li>
         <li><a href="#jobs" class="nav-link ${activeRoute.startsWith('job') ? 'active' : ''}">Find Jobs</a></li>
-        <li><a href="#learn" class="nav-link ${activeRoute === 'learn' ? 'active' : ''}">Learn &amp; Skills</a></li>
+        <li><a href="#learn" class="nav-link ${activeRoute === 'learn' || activeRoute === 'course' ? 'active' : ''}">Learn &amp; Skills</a></li>
         <li><a href="#dashboard" class="nav-link ${activeRoute === 'dashboard' ? 'active' : ''}">Dashboard</a></li>
         <li><a href="#applications" class="nav-link ${activeRoute === 'applications' ? 'active' : ''}">Applications</a></li>
         <li><a href="#employer" class="nav-link ${activeRoute === 'employer' ? 'active' : ''}">For Employers</a></li>
       </ul>
 
-      <!-- Nav Actions & Mode Switcher -->
+      <!-- Nav Actions, Role Switcher & Auth -->
       <div class="nav-actions">
         <!-- Role Switcher -->
         <div class="role-switcher desktop-role-switcher" title="Switch between Student and Employer experience">
@@ -52,15 +56,42 @@ export function renderNavbar(activeRoute = 'home') {
           </button>
         </div>
 
-        ${currentRole === 'employer' ? `
+        ${currentRole === 'employer' && isAuthenticated ? `
           <button type="button" class="btn btn-primary btn-sm nav-post-btn" id="nav-post-job-btn">
             + Post<span class="hide-xs"> a Gig</span>
           </button>
+        ` : ''}
+
+        ${isAuthenticated ? `
+          <div class="nav-profile-menu-wrap">
+            <button type="button" class="nav-profile-pill" id="nav-profile-menu-btn" aria-label="Account menu" aria-expanded="false">
+              <div class="nav-avatar">${initials}</div>
+              <span class="nav-profile-name">${firstName}</span>
+              <span class="nav-profile-caret">▾</span>
+            </button>
+
+            <div class="nav-account-dropdown" id="nav-account-dropdown" aria-hidden="true">
+              <div class="nav-account-info">
+                <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-primary);">${user.name}</div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary); word-break: break-all;">${userEmail}</div>
+                <span class="badge badge-lavender" style="margin-top: 6px; font-size: 0.72rem;">
+                  ${currentRole === 'employer' ? '💼 Employer Account' : '🎓 Student Account'}
+                </span>
+              </div>
+              <div class="nav-dropdown-divider"></div>
+              <a href="#profile" class="nav-dropdown-item">👤 My Profile &amp; Portfolio</a>
+              <a href="${currentRole === 'employer' ? '#employer' : '#dashboard'}" class="nav-dropdown-item">📊 My Dashboard</a>
+              <button type="button" class="nav-dropdown-item nav-open-login-btn">🔑 Log In / Switch Account</button>
+              <button type="button" class="nav-dropdown-item nav-open-signup-btn">✨ Sign Up New Account</button>
+              <div class="nav-dropdown-divider"></div>
+              <button type="button" class="nav-dropdown-item danger nav-signout-btn">🚪 Sign Out</button>
+            </div>
+          </div>
         ` : `
-          <a href="#profile" class="nav-profile-pill" aria-label="View profile">
-            <div class="nav-avatar">${initials}</div>
-            <span class="nav-profile-name">${firstName}</span>
-          </a>
+          <div class="nav-auth-btns">
+            <button type="button" class="btn btn-outline btn-sm nav-open-login-btn" id="nav-login-btn">Log In</button>
+            <button type="button" class="btn btn-primary btn-sm nav-open-signup-btn" id="nav-signup-btn">Sign Up</button>
+          </div>
         `}
 
         <!-- Mobile / Tablet Menu Button -->
@@ -89,7 +120,7 @@ export function renderNavbar(activeRoute = 'home') {
         <div class="mobile-drawer-links">
           <a href="#home" class="mobile-drawer-link ${activeRoute === 'home' ? 'active' : ''}">🏠 Home</a>
           <a href="#jobs" class="mobile-drawer-link ${activeRoute.startsWith('job') ? 'active' : ''}">🔍 Find Jobs</a>
-          <a href="#learn" class="mobile-drawer-link ${activeRoute === 'learn' ? 'active' : ''}">📚 Learn &amp; Skills</a>
+          <a href="#learn" class="mobile-drawer-link ${activeRoute === 'learn' || activeRoute === 'course' ? 'active' : ''}">📚 Learn &amp; Skills</a>
           <a href="#dashboard" class="mobile-drawer-link ${activeRoute === 'dashboard' ? 'active' : ''}">📊 Dashboard</a>
           <a href="#applications" class="mobile-drawer-link ${activeRoute === 'applications' ? 'active' : ''}">📋 Applications</a>
           <a href="#my-work" class="mobile-drawer-link ${activeRoute === 'my-work' ? 'active' : ''}">⚡ Active Work</a>
@@ -97,6 +128,26 @@ export function renderNavbar(activeRoute = 'home') {
           <a href="#messages" class="mobile-drawer-link ${activeRoute === 'messages' ? 'active' : ''}">💬 Messages</a>
           <a href="#profile" class="mobile-drawer-link ${activeRoute === 'profile' ? 'active' : ''}">👤 My Profile</a>
           <a href="#employer" class="mobile-drawer-link ${activeRoute === 'employer' ? 'active' : ''}">💼 For Employers</a>
+        </div>
+
+        <div class="mobile-drawer-auth">
+          ${isAuthenticated ? `
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">${user.name}</div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary);">${userEmail}</div>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-secondary btn-sm nav-open-login-btn">Switch Account</button>
+                <button type="button" class="btn btn-outline btn-sm nav-signout-btn" style="border-color: var(--danger); color: var(--danger);">Sign Out</button>
+              </div>
+            </div>
+          ` : `
+            <div style="display: flex; gap: 10px;">
+              <button type="button" class="btn btn-outline btn-sm nav-open-login-btn" style="flex: 1;">Log In</button>
+              <button type="button" class="btn btn-primary btn-sm nav-open-signup-btn" style="flex: 1;">Sign Up Free</button>
+            </div>
+          `}
         </div>
       </div>
     </div>
@@ -126,18 +177,45 @@ export function renderNavbar(activeRoute = 'home') {
     postBtn.addEventListener('click', openPostJobModal);
   }
 
+  // Profile Dropdown Menu
+  const profileBtn = header.querySelector('#nav-profile-menu-btn');
+  const dropdown = header.querySelector('#nav-account-dropdown');
+  const closeDropdown = () => {
+    if (dropdown) {
+      dropdown.classList.remove('open');
+      dropdown.setAttribute('aria-hidden', 'true');
+    }
+    if (profileBtn) profileBtn.setAttribute('aria-expanded', 'false');
+  };
+
+  if (profileBtn && dropdown) {
+    profileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = dropdown.classList.toggle('open');
+      profileBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      dropdown.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+    });
+
+    dropdown.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', closeDropdown);
+    });
+  }
+
   // Mobile menu toggle
   const toggleBtn = header.querySelector('#mobile-menu-toggle');
   const drawer = header.querySelector('#mobile-nav-drawer');
-  if (toggleBtn && drawer) {
-    const closeDrawer = () => {
+  const closeDrawer = () => {
+    if (drawer) {
       drawer.classList.remove('open');
-      toggleBtn.setAttribute('aria-expanded', 'false');
       drawer.setAttribute('aria-hidden', 'true');
-    };
+    }
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+  };
 
+  if (toggleBtn && drawer) {
     toggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      closeDropdown();
       const isOpen = drawer.classList.toggle('open');
       toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
       drawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
@@ -146,13 +224,41 @@ export function renderNavbar(activeRoute = 'home') {
     drawer.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', closeDrawer);
     });
-
-    document.addEventListener('click', (e) => {
-      if (!header.contains(e.target) && drawer.classList.contains('open')) {
-        closeDrawer();
-      }
-    });
   }
+
+  // Auth Actions (Login, Signup, Sign Out)
+  header.querySelectorAll('.nav-open-login-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      closeDropdown();
+      closeDrawer();
+      openAuthModal('login');
+    });
+  });
+
+  header.querySelectorAll('.nav-open-signup-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      closeDropdown();
+      closeDrawer();
+      openAuthModal('signup');
+    });
+  });
+
+  header.querySelectorAll('.nav-signout-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      closeDropdown();
+      closeDrawer();
+      appState.signOut();
+      showToast('Signed out of GigNest. See you soon!', 'info');
+      window.dispatchEvent(new Event('hashchange'));
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!header.contains(e.target)) {
+      closeDropdown();
+      closeDrawer();
+    }
+  });
 
   return header;
 }
@@ -178,7 +284,7 @@ export function renderBottomNav(activeRoute = 'home') {
       <span>Jobs</span>
     </a>
 
-    <a href="#learn" class="bottom-nav-item ${activeRoute === 'learn' ? 'active' : ''}">
+    <a href="#learn" class="bottom-nav-item ${activeRoute === 'learn' || activeRoute === 'course' ? 'active' : ''}">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
@@ -207,4 +313,3 @@ export function renderBottomNav(activeRoute = 'home') {
 
   return nav;
 }
-

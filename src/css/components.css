@@ -164,6 +164,132 @@
   color: var(--text-primary);
 }
 
+.nav-profile-caret {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  margin-left: 2px;
+}
+
+.nav-profile-menu-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.nav-account-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 248px;
+  background: var(--surface-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+  z-index: 200;
+  white-space: normal;
+}
+
+.nav-account-dropdown.open {
+  display: block;
+  animation: fadeIn 0.16s ease-out;
+}
+
+.nav-account-info {
+  padding: 10px 10px 8px 10px;
+}
+
+.nav-dropdown-divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 6px 0;
+}
+
+.nav-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.nav-dropdown-item:hover {
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+}
+
+.nav-dropdown-item.danger {
+  color: var(--danger);
+}
+
+.nav-dropdown-item.danger:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.nav-auth-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.mobile-drawer-auth {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Auth Modal Tabs & Role Selector */
+.auth-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--brand-soft);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 18px;
+}
+
+.auth-mode-tab {
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.auth-mode-tab.active {
+  background: var(--surface-white);
+  color: var(--brand-deep);
+  font-weight: 700;
+  box-shadow: var(--shadow-xs);
+}
+
+.auth-role-choice {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--surface-white);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.auth-role-choice.active {
+  border-color: var(--brand-deep);
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-weight: 700;
+}
+
 .nav-mobile-toggle {
   display: none;
   width: 40px;

@@ -3,6 +3,14 @@ import { appState } from '../state.js';
 import { showToast } from './toast.js';
 
 export function openApplicationModal(job) {
+  if (!appState.isAuthenticated()) {
+    if (window.openAuthModal) {
+      showToast('Please log in or sign up to apply for gigs', 'info');
+      window.openAuthModal('login', () => openApplicationModal(job));
+      return;
+    }
+  }
+
   const existingModal = document.getElementById('application-modal-root');
   if (existingModal) {
     existingModal.remove();

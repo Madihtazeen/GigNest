@@ -356,6 +356,15 @@
     display: none;
   }
 
+  .nav-auth-btns .btn {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  .nav-profile-caret {
+    display: none;
+  }
+
   .mobile-drawer-links {
     grid-template-columns: 1fr;
   }
