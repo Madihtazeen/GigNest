@@ -13,15 +13,15 @@ export function renderProfileView() {
 
     container.innerHTML = `
       <!-- Profile Header Card -->
-      <div style="background: var(--surface-white); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 36px; margin-bottom: 32px; box-shadow: var(--shadow-sm); position: relative;">
+      <div class="profile-header-card" style="background: var(--surface-white); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 36px; margin-bottom: 32px; box-shadow: var(--shadow-sm); position: relative;">
         <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
-          <div style="display: flex; align-items: center; gap: 24px;">
-            <div style="width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(135deg, var(--brand-primary), var(--brand-deep)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; font-weight: 800; box-shadow: var(--shadow-md);">
+          <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 20px;">
+            <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--brand-primary), var(--brand-deep)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; box-shadow: var(--shadow-md); flex-shrink: 0;">
               PS
             </div>
-            <div>
-              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
-                <h1 style="font-size: 1.85rem;">${user.name}</h1>
+            <div style="min-width: 0;">
+              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 4px;">
+                <h1 style="font-size: clamp(1.45rem, 3vw, 1.85rem);">${user.name}</h1>
                 <span class="badge badge-verified">✓ Verified Student</span>
               </div>
               <p style="font-size: 1.05rem; font-weight: 600; color: var(--brand-deep); margin-bottom: 2px;">
@@ -45,7 +45,7 @@ export function renderProfileView() {
         </div>
 
         <!-- Bio & Availability -->
-        <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-subtle); display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+        <div class="profile-bio-grid" style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-subtle); display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
           <div>
             <h4 style="font-size: 0.95rem; margin-bottom: 6px;">About Me</h4>
             <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">
@@ -87,7 +87,7 @@ export function renderProfileView() {
           </button>
         </div>
 
-        <div class="card-grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
+        <div class="card-grid" style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));">
           ${user.portfolioProjects.map(proj => `
             <div class="job-card" style="margin: 0; padding: 22px;">
               <div style="height: 120px; border-radius: var(--radius-md); background: ${proj.coverColor || '#F0EBFA'}; display: flex; align-items: center; justify-content: center; font-size: 3.2rem; margin-bottom: 16px;">

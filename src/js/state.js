@@ -15,7 +15,9 @@ class AppState {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        parsed.courses = this.mergeCoursesWithDefaults(parsed.courses || []);
+        return parsed;
       }
     } catch (e) {
       console.warn('Failed to load local storage state:', e);
@@ -27,12 +29,32 @@ class AppState {
       user: { ...initialStudentProfile },
       jobs: [...initialJobs],
       savedJobIds: ['job-1', 'job-6'],
-      courses: [...initialCourses],
+      courses: initialCourses.map(c => ({ ...c, modules: c.modules.map(m => ({ ...m })) })),
       applications: [...initialApplications],
       activeWork: [...initialActiveWork],
       earnings: { ...initialEarnings },
       messages: [...initialMessages]
     };
+  }
+
+  mergeCoursesWithDefaults(savedCourses) {
+    const savedById = new Map(savedCourses.map(c => [c.id, c]));
+    return initialCourses.map(baseCourse => {
+      const existing = savedById.get(baseCourse.id);
+      if (!existing) {
+        return { ...baseCourse, modules: baseCourse.modules.map(m => ({ ...m })) };
+      }
+      const existingModulesById = new Map((existing.modules || []).map(m => [m.id, m]));
+      const mergedModules = (baseCourse.modules || []).map(bm => {
+        const em = existingModulesById.get(bm.id);
+        return em ? { ...bm, completed: em.completed } : { ...bm };
+      });
+      return {
+        ...baseCourse,
+        defaultProgress: existing.defaultProgress ?? baseCourse.defaultProgress,
+        modules: mergedModules
+      };
+    });
   }
 
   saveState() {
@@ -141,6 +163,25 @@ class AppState {
     this.state.applications.unshift(newApp);
     this.saveState();
     return newApp;
+  }
+
+  toggleCourseModule(courseId, moduleId) {
+    const course = this.getCourseById(courseId);
+    if (!course || !course.modules) return null;
+
+    const mod = course.modules.find(m => m.id === moduleId);
+    if (!mod) return null;
+
+    mod.completed = !mod.completed;
+    const completedCount = course.modules.filter(m => m.completed).length;
+    course.defaultProgress = Math.round((completedCount / course.modules.length) * 100);
+
+    if (course.defaultProgress >= 100 && course.badgeUnlocked && !this.state.user.verifiedSkills.includes(course.badgeUnlocked)) {
+      this.state.user.verifiedSkills.push(course.badgeUnlocked);
+    }
+
+    this.saveState();
+    return course;
   }
 
   completeCourse(courseId) {

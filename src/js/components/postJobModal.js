@@ -88,7 +88,7 @@ export function openPostJobModal() {
         <button class="modal-close-btn" id="close-post-job-btn" aria-label="Close modal">✕</button>
       </div>
 
-      <div class="modal-body" style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px;">
+      <div class="modal-body post-job-modal-grid" style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px;">
         <!-- Left: Form inputs -->
         <div>
           <div class="form-group">
@@ -96,7 +96,7 @@ export function openPostJobModal() {
             <input type="text" id="job-title-input" class="form-input" value="${formData.title}" placeholder="e.g. Social Media Designer, Math Tutor..." />
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="form-grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
             <div class="form-group">
               <label class="form-label">Company / Startup Name</label>
               <input type="text" id="job-company-input" class="form-input" value="${formData.company}" />
@@ -116,7 +116,7 @@ export function openPostJobModal() {
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="form-grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
             <div class="form-group">
               <label class="form-label">Work Type</label>
               <select id="job-worktype-select" class="form-select">
@@ -135,7 +135,7 @@ export function openPostJobModal() {
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+          <div class="form-grid-3" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
             <div class="form-group">
               <label class="form-label">Min Pay (₹)</label>
               <input type="number" id="job-paymin-input" class="form-input" value="${formData.payMin}" />

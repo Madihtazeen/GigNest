@@ -31,7 +31,7 @@ export function renderJobsView() {
 
     <!-- Search & Sort Bar -->
     <div style="background: var(--surface-white); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 12px 18px; margin-bottom: 24px; box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
-      <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 260px;">
+      <div style="display: flex; align-items: center; gap: 10px; flex: 1 1 200px; min-width: 0;">
         <span style="color: var(--text-light); font-size: 1.2rem;">🔍</span>
         <input type="text" id="job-search-input" value="${initialQuery}" placeholder="Search title, skills (e.g. Canva, Python, Tutor)..." style="width: 100%; border: none; outline: none; font-size: 0.95rem; font-weight: 500;" />
       </div>
@@ -63,7 +63,10 @@ export function renderJobsView() {
       <aside class="filter-panel-desktop" id="filter-sidebar" style="background: var(--surface-white); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 24px; box-shadow: var(--shadow-xs); position: sticky; top: 96px;">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle);">
           <h3 style="font-size: 1.15rem;">Filter Opportunities</h3>
-          <button id="clear-all-filters-btn" class="btn btn-ghost btn-sm" style="font-size: 0.8rem; color: var(--brand-deep);">Clear all</button>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button id="clear-all-filters-btn" class="btn btn-ghost btn-sm" style="font-size: 0.8rem; color: var(--brand-deep);">Clear all</button>
+            <button id="close-filter-mobile-btn" class="btn btn-secondary btn-sm filter-mobile-trigger" style="display: none;">✕ Done</button>
+          </div>
         </div>
 
         <!-- Category -->
@@ -278,21 +281,33 @@ export function renderJobsView() {
 
   // Mobile Filter Drawer Toggle
   const openMobileFilterBtn = container.querySelector('#open-filter-mobile-btn');
+  const closeMobileFilterBtn = container.querySelector('#close-filter-mobile-btn');
   const sidebar = container.querySelector('#filter-sidebar');
   if (openMobileFilterBtn && sidebar) {
-    openMobileFilterBtn.onclick = () => {
-      sidebar.classList.toggle('open-mobile');
-      if (sidebar.classList.contains('open-mobile')) {
+    const toggleMobileFilters = (open) => {
+      sidebar.classList.toggle('open-mobile', open);
+      if (open) {
         sidebar.style.display = 'block';
         sidebar.style.position = 'fixed';
         sidebar.style.inset = '0';
         sidebar.style.zIndex = '1500';
         sidebar.style.overflowY = 'auto';
+        sidebar.style.borderRadius = '0';
+        document.body.style.overflow = 'hidden';
       } else {
         sidebar.style.display = '';
         sidebar.style.position = 'sticky';
+        sidebar.style.inset = '';
+        sidebar.style.zIndex = '';
+        sidebar.style.borderRadius = 'var(--radius-xl)';
+        document.body.style.overflow = '';
       }
     };
+
+    openMobileFilterBtn.onclick = () => toggleMobileFilters(!sidebar.classList.contains('open-mobile'));
+    if (closeMobileFilterBtn) {
+      closeMobileFilterBtn.onclick = () => toggleMobileFilters(false);
+    }
   }
 
   applyFiltersAndRender();

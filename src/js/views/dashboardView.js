@@ -89,7 +89,7 @@ export function renderDashboardView() {
             <a href="#applications" style="font-size: 0.85rem; color: var(--brand-deep); font-weight: 600;">View details →</a>
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; text-align: center;">
+          <div class="pipeline-grid" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; text-align: center;">
             <div style="background: var(--surface-subtle); padding: 12px 8px; border-radius: var(--radius-md);">
               <div style="font-size: 1.3rem; font-weight: 800; color: var(--text-primary);">${appCounts.applied}</div>
               <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">Applied</div>
@@ -123,7 +123,7 @@ export function renderDashboardView() {
           <div style="display: flex; flex-direction: column; gap: 14px;">
             ${activeWork.map(w => `
               <div style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; background: #FFFCFA;">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
                   <h4 style="font-size: 1rem;">${w.title}</h4>
                   <span class="badge badge-warning">Due ${w.deadline}</span>
                 </div>

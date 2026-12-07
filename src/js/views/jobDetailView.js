@@ -57,21 +57,21 @@ export function renderJobDetailView(jobId) {
     </div>
 
     <!-- Main Layout (Content on left, Sticky Apply on right) -->
-    <div style="display: grid; grid-template-columns: 1fr 340px; gap: 36px; align-items: flex-start;">
+    <div class="job-detail-layout" style="display: grid; grid-template-columns: 1fr 340px; gap: 36px; align-items: flex-start;">
       <!-- Left Column: Full Role Details -->
-      <div>
+      <div style="min-width: 0;">
         <!-- Header Banner -->
-        <div style="background: var(--surface-white); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 32px; margin-bottom: 28px; box-shadow: var(--shadow-sm);">
-          <div style="display: flex; align-items: flex-start; gap: 20px; margin-bottom: 20px;">
+        <div class="job-detail-card" style="background: var(--surface-white); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 32px; margin-bottom: 28px; box-shadow: var(--shadow-sm);">
+          <div class="job-detail-header-row" style="display: flex; align-items: flex-start; gap: 20px; flex-wrap: wrap; margin-bottom: 20px;">
             <div class="company-logo-badge" style="width: 64px; height: 64px; font-size: 1.4rem; background: ${job.companyLogoBg || '#F0EBFA'}; color: ${job.companyLogoColor || '#6F5AA8'};">
               ${job.companyLogoText || job.company.substring(0, 2).toUpperCase()}
             </div>
-            <div>
-              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+            <div style="flex: 1; min-width: 200px;">
+              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px;">
                 <span style="font-size: 1.05rem; font-weight: 600; color: var(--text-secondary);">${job.company}</span>
                 ${job.verified ? '<span class="badge badge-verified">✓ Verified Employer</span>' : ''}
               </div>
-              <h1 style="font-size: 2rem; margin-bottom: 8px;">${job.title}</h1>
+              <h1 style="font-size: clamp(1.45rem, 3vw, 2rem); margin-bottom: 8px;">${job.title}</h1>
               <div style="display: flex; flex-wrap: wrap; gap: 8px;">
                 <span class="badge badge-lavender">${job.remoteType}</span>
                 <span class="badge badge-nude">${job.workType}</span>
@@ -82,7 +82,7 @@ export function renderJobDetailView(jobId) {
             </div>
           </div>
 
-          <div style="border-top: 1px solid var(--border-subtle); padding-top: 18px; display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--text-secondary);">
+          <div style="border-top: 1px solid var(--border-subtle); padding-top: 18px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.88rem; color: var(--text-secondary);">
             <span>Posted ${job.postedDaysAgo === 0 ? 'Today' : `${job.postedDaysAgo} days ago`}</span>
             <span>⏳ Application Deadline: <strong>${job.deadlineDays} days remaining</strong></span>
           </div>
@@ -176,7 +176,7 @@ export function renderJobDetailView(jobId) {
             <div>
               <h4 style="margin-bottom: 2px;">${job.employer?.name || 'Recruitment Team'}</h4>
               <p style="font-size: 0.85rem; color: var(--text-secondary);">${job.employer?.title || 'Campus Talent Lead'} · ${job.company}</p>
-              <div style="display: flex; gap: 10px; font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px;">
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px;">
                 <span>★ ${job.employer?.companyRating || 4.9} Employer Rating</span>
                 <span>• Hired ${job.employer?.hiredCount || 10}+ students</span>
                 <span>• Replies ${job.employer?.responseRate || 'within 2 hours'}</span>
@@ -187,7 +187,7 @@ export function renderJobDetailView(jobId) {
       </div>
 
       <!-- Right Column: Sticky Application Box -->
-      <aside style="position: sticky; top: 96px;">
+      <aside class="job-detail-sidebar" style="position: sticky; top: 96px;">
         <div style="background: var(--surface-white); border: 1.5px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 28px; box-shadow: var(--shadow-md);">
           <div style="margin-bottom: 20px;">
             <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;">Stipend / Compensation</span>

@@ -8,6 +8,8 @@ export function renderCourseCard(course) {
   const progress = course.defaultProgress || 0;
   const isStarted = progress > 0;
   const isCompleted = progress >= 100;
+  const videoCount = (course.videoTutorials || []).length;
+  const resourceCount = (course.freeResources || []).length;
 
   card.innerHTML = `
     <div class="course-banner" style="background: ${course.bgGradient || 'var(--brand-soft)'};">
@@ -27,6 +29,13 @@ export function renderCourseCard(course) {
 
         <h3 class="course-title">${course.title}</h3>
         <p class="course-description">${course.description}</p>
+
+        ${(videoCount > 0 || resourceCount > 0) ? `
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;">
+            ${videoCount > 0 ? `<span class="skill-tag match">📺 ${videoCount} YouTube Guides</span>` : ''}
+            ${resourceCount > 0 ? `<span class="skill-tag">📚 ${resourceCount} Free Resources</span>` : ''}
+          </div>
+        ` : ''}
       </div>
 
       <div>

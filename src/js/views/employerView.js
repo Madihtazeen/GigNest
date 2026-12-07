@@ -52,7 +52,7 @@ export function renderEmployerView() {
       </div>
 
       <!-- Main Layout: Candidates Review + Active Jobs -->
-      <div style="display: grid; grid-template-columns: 2fr 1.2fr; gap: 32px;">
+      <div class="employer-layout" style="display: grid; grid-template-columns: 2fr 1.2fr; gap: 32px;">
         <!-- Left Column: Student Candidate Review Panel -->
         <div>
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">

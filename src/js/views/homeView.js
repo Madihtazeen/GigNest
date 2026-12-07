@@ -37,7 +37,7 @@ export function renderHomeView() {
 
           <div class="search-divider"></div>
 
-          <div class="search-field" style="max-width: 220px;">
+          <div class="search-field search-field-location">
             <span class="search-field-icon">📍</span>
             <input type="text" id="hero-location-input" placeholder="Location or Remote" value="Remote" />
           </div>
@@ -88,7 +88,7 @@ export function renderHomeView() {
           <p class="section-subtitle">Find opportunities tailor-made for your talents and college timetable.</p>
         </div>
 
-        <div class="card-grid" id="categories-grid" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));">
+        <div class="card-grid" id="categories-grid" style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));">
           ${jobCategories.map(cat => `
             <a href="#jobs?category=${encodeURIComponent(cat.name.toLowerCase())}" class="category-card" data-category="${cat.name}">
               <div class="category-icon">${cat.icon}</div>
@@ -181,7 +181,7 @@ export function renderHomeView() {
     <!-- "Find Your Path" Section -->
     <section class="section" id="find-your-path">
       <div class="container">
-        <div style="background: linear-gradient(135deg, var(--accent-nude-soft) 0%, var(--brand-soft) 100%); border-radius: var(--radius-xl); padding: 50px 30px; text-align: center; border: 1px solid var(--border-subtle);">
+        <div class="path-cta-banner" style="background: linear-gradient(135deg, var(--accent-nude-soft) 0%, var(--brand-soft) 100%); border-radius: var(--radius-xl); padding: 50px 30px; text-align: center; border: 1px solid var(--border-subtle);">
           <span class="section-tag nude" style="margin-bottom: 16px;">Personalized Discovery</span>
           <h2 style="font-size: 2.2rem; margin-bottom: 14px;">Not sure where to start?</h2>
           <p style="max-width: 580px; margin: 0 auto 30px auto; font-size: 1.1rem; color: var(--text-secondary);">
@@ -197,14 +197,14 @@ export function renderHomeView() {
           </div>
 
           <div id="path-outcome-box" style="background: var(--surface-white); border-radius: var(--radius-lg); padding: 24px; max-width: 620px; margin: 0 auto; box-shadow: var(--shadow-sm); text-align: left;">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
               <h4 id="path-title" style="color: var(--brand-deep);">Creative & Design Path</h4>
               <span class="badge badge-pay" id="path-earning">Earn ₹8,000–₹18,000 / mo</span>
             </div>
             <p id="path-desc" style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 16px;">
               Start with Canva, progress into Figma and brand identity. Land social media creation gigs for campus brands.
             </p>
-            <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
               <span style="font-size: 0.85rem; color: var(--text-secondary);" id="path-courses">Suggested: Canva for Beginners (2.5h)</span>
               <a href="#jobs?category=design" class="btn btn-primary btn-sm" id="path-explore-btn">
                 Explore Creative Gigs →
@@ -259,7 +259,7 @@ export function renderHomeView() {
     <!-- Student Community & Launch CTA -->
     <section class="section" style="padding-bottom: 90px;">
       <div class="container">
-        <div style="background: linear-gradient(135deg, var(--brand-deep) 0%, #4D3B78 100%); border-radius: var(--radius-xl); padding: 60px 40px; text-align: center; color: #fff; box-shadow: var(--shadow-lg);">
+        <div class="launch-cta-banner" style="background: linear-gradient(135deg, var(--brand-deep) 0%, #4D3B78 100%); border-radius: var(--radius-xl); padding: 60px 40px; text-align: center; color: #fff; box-shadow: var(--shadow-lg);">
           <h2 style="color: #fff; font-size: 2.4rem; margin-bottom: 16px;">
             Ready to kickstart your earning journey?
           </h2>
