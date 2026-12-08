@@ -1543,6 +1543,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
   font-size: 0.85rem;
   color: var(--text-secondary);
+}
+
+.footer-made-by {
+  text-align: center;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.footer-bottom-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
 }
