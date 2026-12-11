@@ -8,10 +8,19 @@ import './css/responsive.css';
 import { Router } from './js/router.js';
 import { initToast } from './js/components/toast.js';
 
-// Global application bootstrap
-document.addEventListener('DOMContentLoaded', () => {
-  initToast();
-  const router = new Router();
-  router.init();
-  console.log('🚀 GigNest Platform initialized successfully.');
-});
+function bootstrapApp() {
+  try {
+    initToast();
+    const router = new Router();
+    router.init();
+    console.log('🚀 GigNest Platform initialized successfully.');
+  } catch (err) {
+    console.error('GigNest bootstrap error:', err);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootstrapApp);
+} else {
+  bootstrapApp();
+}
