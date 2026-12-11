@@ -1,4 +1,4 @@
-// Navigation Bar Component, Auth Menu & Mobile Bottom Bar
+// Navigation Bar Component, Firebase Auth Menu & Mobile Bottom Bar
 import { appState } from '../state.js';
 import { openPostJobModal } from './postJobModal.js';
 import { openAuthModal } from './authModal.js';
@@ -8,9 +8,13 @@ export function renderNavbar(activeRoute = 'home') {
   const currentRole = appState.getRole();
   const isAuthenticated = appState.isAuthenticated();
   const user = appState.getState().user;
+  const employerProfile = appState.getEmployerProfile();
+  const displayName = currentRole === 'employer'
+    ? (employerProfile?.contactName || user.name || 'Employer')
+    : (user.name || 'Student');
   const userEmail = appState.getAuth()?.currentEmail || user.email || '';
-  const firstName = (user.name || 'Student').split(' ')[0];
-  const initials = (user.name || 'PS')
+  const firstName = displayName.split(' ')[0];
+  const initials = displayName
     .split(' ')
     .filter(Boolean)
     .map(part => part[0])
@@ -44,18 +48,8 @@ export function renderNavbar(activeRoute = 'home') {
         <li><a href="#employer" class="nav-link ${activeRoute === 'employer' ? 'active' : ''}">For Employers</a></li>
       </ul>
 
-      <!-- Nav Actions, Role Switcher & Auth -->
+      <!-- Nav Actions & Auth -->
       <div class="nav-actions">
-        <!-- Role Switcher -->
-        <div class="role-switcher desktop-role-switcher" title="Switch between Student and Employer experience">
-          <button type="button" class="role-btn role-btn-student ${currentRole === 'student' ? 'active' : ''}">
-            <span>🎓</span><span>Student</span>
-          </button>
-          <button type="button" class="role-btn role-btn-employer ${currentRole === 'employer' ? 'active' : ''}">
-            <span>💼</span><span>Employer</span>
-          </button>
-        </div>
-
         ${currentRole === 'employer' && isAuthenticated ? `
           <button type="button" class="btn btn-primary btn-sm nav-post-btn" id="nav-post-job-btn">
             + Post<span class="hide-xs"> a Gig</span>
@@ -65,24 +59,34 @@ export function renderNavbar(activeRoute = 'home') {
         ${isAuthenticated ? `
           <div class="nav-profile-menu-wrap">
             <button type="button" class="nav-profile-pill" id="nav-profile-menu-btn" aria-label="Account menu" aria-expanded="false">
-              <div class="nav-avatar">${initials}</div>
+              <div class="nav-avatar">
+                ${user.avatarUrl && currentRole === 'student'
+                  ? `<img src="${user.avatarUrl}" alt="${firstName}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`
+                  : initials}
+              </div>
               <span class="nav-profile-name">${firstName}</span>
               <span class="nav-profile-caret">▾</span>
             </button>
 
             <div class="nav-account-dropdown" id="nav-account-dropdown" aria-hidden="true">
               <div class="nav-account-info">
-                <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-primary);">${user.name}</div>
+                <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-primary);">${displayName}</div>
                 <div style="font-size: 0.78rem; color: var(--text-secondary); word-break: break-all;">${userEmail}</div>
                 <span class="badge badge-lavender" style="margin-top: 6px; font-size: 0.72rem;">
                   ${currentRole === 'employer' ? '💼 Employer Account' : '🎓 Student Account'}
                 </span>
               </div>
               <div class="nav-dropdown-divider"></div>
-              <a href="#profile" class="nav-dropdown-item">👤 My Profile &amp; Portfolio</a>
-              <a href="${currentRole === 'employer' ? '#employer' : '#dashboard'}" class="nav-dropdown-item">📊 My Dashboard</a>
-              <button type="button" class="nav-dropdown-item nav-open-login-btn">🔑 Log In / Switch Account</button>
-              <button type="button" class="nav-dropdown-item nav-open-signup-btn">✨ Sign Up New Account</button>
+              ${currentRole === 'employer' ? `
+                <a href="#employer" class="nav-dropdown-item">💼 Employer Dashboard</a>
+                <a href="#messages" class="nav-dropdown-item">💬 Messages</a>
+              ` : `
+                <a href="#profile" class="nav-dropdown-item">👤 My Profile &amp; Portfolio</a>
+                <a href="#dashboard" class="nav-dropdown-item">📊 Student Dashboard</a>
+                <a href="#messages" class="nav-dropdown-item">💬 Messages</a>
+              `}
+              <button type="button" class="nav-dropdown-item nav-open-login-btn">🔑 Switch Account</button>
+              <button type="button" class="nav-dropdown-item nav-open-signup-btn">✨ Create New Account</button>
               <div class="nav-dropdown-divider"></div>
               <button type="button" class="nav-dropdown-item danger nav-signout-btn">🚪 Sign Out</button>
             </div>
@@ -108,15 +112,6 @@ export function renderNavbar(activeRoute = 'home') {
     <!-- Collapsible Mobile / Tablet Drawer -->
     <div class="mobile-nav-drawer" id="mobile-nav-drawer" aria-hidden="true">
       <div class="container mobile-drawer-inner">
-        <div class="role-switcher mobile-role-switcher" title="Switch between Student and Employer experience">
-          <button type="button" class="role-btn role-btn-student ${currentRole === 'student' ? 'active' : ''}">
-            <span>🎓</span><span>Student Mode</span>
-          </button>
-          <button type="button" class="role-btn role-btn-employer ${currentRole === 'employer' ? 'active' : ''}">
-            <span>💼</span><span>Employer Mode</span>
-          </button>
-        </div>
-
         <div class="mobile-drawer-links">
           <a href="#home" class="mobile-drawer-link ${activeRoute === 'home' ? 'active' : ''}">🏠 Home</a>
           <a href="#jobs" class="mobile-drawer-link ${activeRoute.startsWith('job') ? 'active' : ''}">🔍 Find Jobs</a>
@@ -134,8 +129,8 @@ export function renderNavbar(activeRoute = 'home') {
           ${isAuthenticated ? `
             <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
               <div>
-                <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">${user.name}</div>
-                <div style="font-size: 0.78rem; color: var(--text-secondary);">${userEmail}</div>
+                <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">${displayName}</div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary);">${userEmail} · ${currentRole}</div>
               </div>
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                 <button type="button" class="btn btn-secondary btn-sm nav-open-login-btn">Switch Account</button>
@@ -153,28 +148,9 @@ export function renderNavbar(activeRoute = 'home') {
     </div>
   `;
 
-  // Bind Role Switcher (desktop & mobile drawer)
-  header.querySelectorAll('.role-btn-student').forEach(btn => {
-    btn.addEventListener('click', () => {
-      appState.setRole('student');
-      if (window.location.hash === '#employer') {
-        window.location.hash = '#dashboard';
-      } else {
-        window.dispatchEvent(new Event('hashchange'));
-      }
-    });
-  });
-
-  header.querySelectorAll('.role-btn-employer').forEach(btn => {
-    btn.addEventListener('click', () => {
-      appState.setRole('employer');
-      window.location.hash = '#employer';
-    });
-  });
-
   const postBtn = header.querySelector('#nav-post-job-btn');
   if (postBtn) {
-    postBtn.addEventListener('click', openPostJobModal);
+    postBtn.addEventListener('click', () => openPostJobModal());
   }
 
   // Profile Dropdown Menu
@@ -189,7 +165,7 @@ export function renderNavbar(activeRoute = 'home') {
   };
 
   if (profileBtn && dropdown) {
-    profileBtn.addEventListener('click', (e) => {
+    profileBtn.addEventListener('click', e => {
       e.stopPropagation();
       const isOpen = dropdown.classList.toggle('open');
       profileBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
@@ -213,7 +189,7 @@ export function renderNavbar(activeRoute = 'home') {
   };
 
   if (toggleBtn && drawer) {
-    toggleBtn.addEventListener('click', (e) => {
+    toggleBtn.addEventListener('click', e => {
       e.stopPropagation();
       closeDropdown();
       const isOpen = drawer.classList.toggle('open');
@@ -226,7 +202,7 @@ export function renderNavbar(activeRoute = 'home') {
     });
   }
 
-  // Auth Actions (Login, Signup, Sign Out)
+  // Auth Actions
   header.querySelectorAll('.nav-open-login-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       closeDropdown();
@@ -244,21 +220,29 @@ export function renderNavbar(activeRoute = 'home') {
   });
 
   header.querySelectorAll('.nav-signout-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       closeDropdown();
       closeDrawer();
-      appState.signOut();
-      showToast('Signed out of GigNest. See you soon!', 'info');
-      window.dispatchEvent(new Event('hashchange'));
+      try {
+        await appState.signOut();
+        showToast('Signed out of GigNest.', 'info');
+      } catch (err) {
+        showToast(err?.message || 'Sign out failed', 'warning');
+      }
     });
   });
 
-  document.addEventListener('click', (e) => {
+  const onDocClick = e => {
+    if (!header.isConnected) {
+      document.removeEventListener('click', onDocClick);
+      return;
+    }
     if (!header.contains(e.target)) {
       closeDropdown();
       closeDrawer();
     }
-  });
+  };
+  document.addEventListener('click', onDocClick);
 
   return header;
 }

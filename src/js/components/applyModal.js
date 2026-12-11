@@ -21,10 +21,19 @@ export function openApplicationModal(job) {
   modalRoot.className = 'modal-backdrop';
 
   let currentStep = 1;
+  let isSubmitting = false;
+  let uploadProgress = null;
   const user = appState.getState().user;
+  const initials = (user.name || 'ST')
+    .split(' ')
+    .filter(Boolean)
+    .map(p => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
   const proposalData = {
     message: `Hi ${job.employer?.name || 'Hiring Team'}, I am very interested in the ${job.title} position! I have practical experience with ${job.skillsRequired.slice(0, 2).join(' & ')} and have flexible availability around my coursework.`,
-    portfolioLink: user.portfolioProjects[0]?.link || 'https://behance.net/priyasharma'
+    portfolioLink: user.portfolioProjects?.[0]?.link || ''
   };
 
   function renderStepContent() {
@@ -45,8 +54,8 @@ export function openApplicationModal(job) {
         </div>
 
         <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding: 14px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
-          <div style="width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: var(--brand-primary); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 700; color: #fff;">
-            PS
+          <div style="width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: var(--brand-primary); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 700; color: #fff; flex-shrink: 0;">
+            ${user.avatarUrl ? `<img src="${user.avatarUrl}" alt="${user.name}" style="width:100%;height:100%;object-fit:cover;" />` : initials}
           </div>
           <div>
             <h4 style="margin-bottom: 2px;">${user.name}</h4>
@@ -58,7 +67,9 @@ export function openApplicationModal(job) {
         <div class="form-group">
           <label class="form-label">Verified Skill Badges Attached</label>
           <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-            ${user.verifiedSkills.map(s => `<span class="badge badge-verified">${s}</span>`).join('')}
+            ${(user.verifiedSkills || []).length > 0
+              ? user.verifiedSkills.map(s => `<span class="badge badge-verified">${s}</span>`).join('')
+              : '<span style="font-size: 0.85rem; color: var(--text-secondary);">Complete free courses in Learn & Skills to attach verified badges.</span>'}
           </div>
         </div>
       `;
@@ -99,11 +110,23 @@ export function openApplicationModal(job) {
           <p style="font-size: 0.8rem; color: var(--text-light); margin-top: 6px;">Links to Behance, Figma, GitHub, Notion, or Google Drive folder.</p>
         </div>
 
-        <div style="border: 2px dashed var(--brand-primary); border-radius: var(--radius-md); padding: 24px; text-align: center; background: var(--surface-subtle); margin-top: 14px;">
+        <div style="border: 2px dashed var(--brand-primary); border-radius: var(--radius-md); padding: 20px; text-align: center; background: var(--surface-subtle); margin-top: 14px;">
           <div style="font-size: 2rem; margin-bottom: 8px;">📄</div>
-          <p style="font-weight: 600; color: var(--text-primary); margin-bottom: 4px;">Priya_Sharma_Resume_2026.pdf</p>
-          <p style="font-size: 0.82rem; color: var(--text-secondary);">Attached from your verified student profile (240 KB)</p>
-          <span class="badge badge-success" style="margin-top: 8px;">✓ Ready for review</span>
+          <p style="font-weight: 600; color: var(--text-primary); margin-bottom: 4px;">
+            ${appState.getState().user.resumeName || 'No resume uploaded yet'}
+          </p>
+          <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 12px;">
+            ${appState.getState().user.resumeUrl ? 'Stored securely in Firebase Storage & attached to this application' : 'Optional: upload a PDF/DOCX resume (max 5 MB)'}
+          </p>
+          <input type="file" id="app-resume-file-input" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display: none;" />
+          <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="app-upload-resume-btn" ${uploadProgress !== null ? 'disabled' : ''}>
+              ${uploadProgress !== null ? `Uploading ${uploadProgress}%...` : (appState.getState().user.resumeUrl ? 'Replace Resume' : 'Upload Resume (PDF/DOCX)')}
+            </button>
+            ${appState.getState().user.resumeUrl ? `
+              <a href="${appState.getState().user.resumeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View Resume ↗</a>
+            ` : ''}
+          </div>
         </div>
       `;
     } else if (currentStep === 4) {
@@ -161,8 +184,8 @@ export function openApplicationModal(job) {
         ${currentStep < 5 ? `
           <div class="modal-footer">
             ${currentStep > 1 ? '<button class="btn btn-ghost" id="step-prev-btn">Back</button>' : ''}
-            <button class="btn btn-primary" id="step-next-btn">
-              ${currentStep === 4 ? 'Submit Application 🎉' : 'Continue →'}
+            <button class="btn btn-primary" id="step-next-btn" ${isSubmitting ? 'disabled' : ''}>
+              ${isSubmitting ? 'Submitting...' : currentStep === 4 ? 'Submit Application 🎉' : 'Continue →'}
             </button>
           </div>
         ` : ''}
@@ -182,9 +205,36 @@ export function openApplicationModal(job) {
         };
       }
 
+      const uploadResumeBtn = modalRoot.querySelector('#app-upload-resume-btn');
+      const resumeFileInput = modalRoot.querySelector('#app-resume-file-input');
+      if (uploadResumeBtn && resumeFileInput) {
+        uploadResumeBtn.onclick = () => resumeFileInput.click();
+        resumeFileInput.onchange = async () => {
+          const file = resumeFileInput.files?.[0];
+          if (!file) return;
+          try {
+            uploadProgress = 0;
+            renderStepContent();
+            await appState.uploadStudentResume(file, pct => {
+              uploadProgress = pct;
+              const btn = modalRoot.querySelector('#app-upload-resume-btn');
+              if (btn) btn.textContent = `Uploading ${pct}%...`;
+            });
+            uploadProgress = null;
+            showToast('Resume uploaded securely!', 'success');
+            renderStepContent();
+          } catch (err) {
+            uploadProgress = null;
+            showToast(err?.message || 'Resume upload failed', 'warning');
+            renderStepContent();
+          }
+        };
+      }
+
       const nextBtn = modalRoot.querySelector('#step-next-btn');
       if (nextBtn) {
-        nextBtn.onclick = () => {
+        nextBtn.onclick = async () => {
+          if (isSubmitting) return;
           if (currentStep === 2) {
             const pitchInput = modalRoot.querySelector('#app-pitch-text');
             if (pitchInput && pitchInput.value.trim()) {
@@ -192,16 +242,24 @@ export function openApplicationModal(job) {
             }
           } else if (currentStep === 3) {
             const linkInput = modalRoot.querySelector('#app-portfolio-link');
-            if (linkInput && linkInput.value.trim()) {
+            if (linkInput) {
               proposalData.portfolioLink = linkInput.value.trim();
             }
           } else if (currentStep === 4) {
-            // Submit to state!
-            appState.applyForJob(job.id, proposalData.message, proposalData.portfolioLink);
-            showToast(`Application submitted to ${job.company}!`, 'success');
-            currentStep = 5;
+            isSubmitting = true;
             renderStepContent();
-            triggerConfetti();
+            try {
+              await appState.applyForJob(job.id, proposalData.message, proposalData.portfolioLink);
+              showToast(`Application submitted to ${job.company}!`, 'success');
+              isSubmitting = false;
+              currentStep = 5;
+              renderStepContent();
+              triggerConfetti();
+            } catch (err) {
+              isSubmitting = false;
+              showToast(err?.message || 'Could not submit application', 'warning');
+              renderStepContent();
+            }
             return;
           }
           currentStep++;

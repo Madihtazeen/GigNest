@@ -241,10 +241,19 @@ export function renderJobDetailView(jobId) {
 
   const saveBtn = container.querySelector('#detail-save-btn');
   if (saveBtn) {
-    saveBtn.onclick = () => {
-      const savedNow = appState.toggleSaveJob(job.id);
-      saveBtn.textContent = savedNow ? '♥ Saved to Favorites' : '♡ Save for Later';
-      showToast(savedNow ? 'Added to saved jobs!' : 'Removed from saved jobs', 'info');
+    saveBtn.onclick = async () => {
+      if (!appState.isAuthenticated()) {
+        showToast('Please log in to save jobs', 'info');
+        if (window.openAuthModal) window.openAuthModal('login');
+        return;
+      }
+      try {
+        const savedNow = await appState.toggleSaveJob(job.id);
+        saveBtn.textContent = savedNow ? '♥ Saved to Favorites' : '♡ Save for Later';
+        showToast(savedNow ? 'Added to saved jobs!' : 'Removed from saved jobs', 'info');
+      } catch (err) {
+        showToast(err?.message || 'Failed to update saved job', 'warning');
+      }
     };
   }
 

@@ -81,13 +81,22 @@ export function renderJobCard(job, options = {}) {
 
   // Bind Events
   const saveBtn = card.querySelector('.save-job-btn');
-  saveBtn.addEventListener('click', (e) => {
+  saveBtn.addEventListener('click', async e => {
     e.stopPropagation();
-    const savedNow = appState.toggleSaveJob(job.id);
-    saveBtn.classList.toggle('active', savedNow);
-    const icon = saveBtn.querySelector('svg');
-    icon.setAttribute('fill', savedNow ? '#e53935' : 'none');
-    showToast(savedNow ? `Saved "${job.title}" to favorites` : `Removed "${job.title}" from saved`, 'info');
+    if (!appState.isAuthenticated()) {
+      showToast('Please log in to save jobs', 'info');
+      if (window.openAuthModal) window.openAuthModal('login');
+      return;
+    }
+    try {
+      const savedNow = await appState.toggleSaveJob(job.id);
+      saveBtn.classList.toggle('active', savedNow);
+      const icon = saveBtn.querySelector('svg');
+      icon.setAttribute('fill', savedNow ? '#e53935' : 'none');
+      showToast(savedNow ? `Saved "${job.title}" to favorites` : `Removed "${job.title}" from saved`, 'info');
+    } catch (err) {
+      showToast(err?.message || 'Could not update saved job', 'warning');
+    }
   });
 
   const detailsBtn = card.querySelector('.view-details-btn');

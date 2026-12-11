@@ -230,29 +230,41 @@ export function renderCourseDetailView(courseId) {
     });
 
     container.querySelectorAll('.detail-module-check').forEach(btn => {
-      btn.onclick = (e) => {
+      btn.onclick = async e => {
         e.stopPropagation();
-        appState.toggleCourseModule(course.id, btn.dataset.moduleId);
-        renderDetails();
+        try {
+          await appState.toggleCourseModule(course.id, btn.dataset.moduleId);
+          renderDetails();
+        } catch (err) {
+          showToast(err?.message || 'Failed to save progress', 'warning');
+        }
       };
     });
 
     const toggleActiveBtn = container.querySelector('#detail-toggle-active-module');
     if (toggleActiveBtn && activeModule.id) {
-      toggleActiveBtn.onclick = () => {
+      toggleActiveBtn.onclick = async () => {
         const wasDone = activeModule.completed;
-        appState.toggleCourseModule(course.id, activeModule.id);
-        if (!wasDone) showToast('Lesson marked complete!', 'success');
-        renderDetails();
+        try {
+          await appState.toggleCourseModule(course.id, activeModule.id);
+          if (!wasDone) showToast('Lesson marked complete!', 'success');
+          renderDetails();
+        } catch (err) {
+          showToast(err?.message || 'Failed to save progress', 'warning');
+        }
       };
     }
 
     const completeBtn = container.querySelector('#detail-complete-course-btn');
     if (completeBtn && !isCompleted) {
-      completeBtn.onclick = () => {
-        appState.completeCourse(course.id);
-        showToast(`🎉 Congrats! You earned the "${course.badgeUnlocked}" badge!`, 'success');
-        renderDetails();
+      completeBtn.onclick = async () => {
+        try {
+          await appState.completeCourse(course.id);
+          showToast(`🎉 Congrats! You earned the "${course.badgeUnlocked}" badge!`, 'success');
+          renderDetails();
+        } catch (err) {
+          showToast(err?.message || 'Could not save course completion', 'warning');
+        }
       };
     }
   }

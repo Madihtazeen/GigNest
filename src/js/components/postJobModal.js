@@ -1,32 +1,38 @@
-// Employer Job Creation Wizard with Live Card Preview
+// Employer Job Creation & Editing Wizard with Live Card Preview (Firestore-Backed)
 import { appState } from '../state.js';
 import { showToast } from './toast.js';
 
-export function openPostJobModal() {
+export function openPostJobModal(existingJob = null) {
+  if (!appState.isAuthenticated() || appState.getRole() !== 'employer') {
+    showToast('Please log in with an Employer account to post or edit gigs.', 'info');
+    if (window.openAuthModal) window.openAuthModal('login', null, 'employer');
+    return;
+  }
+
   const existing = document.getElementById('post-job-modal-root');
   if (existing) existing.remove();
+
+  const isEditing = Boolean(existingJob && existingJob.id);
+  const empProfile = appState.getEmployerProfile() || {};
 
   const modalRoot = document.createElement('div');
   modalRoot.id = 'post-job-modal-root';
   modalRoot.className = 'modal-backdrop';
 
-  // Form State
   const formData = {
-    title: 'Visual Identity & Canva Designer',
-    company: 'NextGen Studios',
-    category: 'Design',
-    remoteType: 'Remote',
-    workType: 'Part-time',
-    location: 'Remote, India',
-    payMin: 8000,
-    payMax: 12000,
-    payPeriod: 'month',
-    timeCommitment: '10 hrs / week',
-    experience: 'No Experience Needed',
-    skills: ['Canva', 'Instagram', 'Social Media'],
-    description: 'Looking for a motivated student designer to create aesthetic Instagram posts, story covers, and promotional reels flyers.',
-    responsibilities: 'Design 3 weekly carousel posts, adapt brand color templates, coordinate with student marketing lead.',
-    requirements: 'Proficiency in Canva or Figma basics, creative flair, ability to meet deadlines.'
+    title: existingJob?.title || 'Visual Identity & Canva Designer',
+    company: existingJob?.company || empProfile.companyName || 'NextGen Studios',
+    category: existingJob?.category || 'Design',
+    remoteType: existingJob?.remoteType || 'Remote',
+    workType: existingJob?.workType || 'Part-time',
+    location: existingJob?.location || empProfile.location || 'Remote, India',
+    payMin: existingJob?.payMin || 8000,
+    payMax: existingJob?.payMax || 12000,
+    payPeriod: existingJob?.payPeriod || 'month',
+    timeCommitment: existingJob?.timeCommitment || '10 hrs / week',
+    experience: existingJob?.experience || 'No Experience Needed',
+    skills: existingJob?.skillsRequired || ['Canva', 'Instagram', 'Social Media'],
+    description: existingJob?.description || 'Looking for a motivated student designer to create aesthetic Instagram posts, story covers, and promotional reels flyers.'
   };
 
   function updateLivePreview() {
@@ -38,7 +44,7 @@ export function openPostJobModal() {
         <div class="job-card-header">
           <div class="job-company-block">
             <div class="company-logo-badge" style="background: #F0EBFA; color: #6F5AA8;">
-              ${formData.company.substring(0, 2).toUpperCase()}
+              ${(formData.company || 'GN').substring(0, 2).toUpperCase()}
             </div>
             <div class="company-meta">
               <h4>${formData.title || 'Job Title Preview'}</h4>
@@ -58,7 +64,7 @@ export function openPostJobModal() {
         </div>
 
         <div class="job-pay-highlight">
-          ₹${(parseInt(formData.payMin) || 0).toLocaleString('en-IN')} – ₹${(parseInt(formData.payMax) || 0).toLocaleString('en-IN')}
+          ₹${(parseInt(formData.payMin, 10) || 0).toLocaleString('en-IN')} – ₹${(parseInt(formData.payMax, 10) || 0).toLocaleString('en-IN')}
           <span>/ ${formData.payPeriod}</span>
         </div>
 
@@ -78,18 +84,35 @@ export function openPostJobModal() {
     `;
   }
 
+  const categories = ['Design', 'Development', 'Content Writing', 'Marketing', 'Tutoring', 'Video Editing', 'Social Media', 'Events'];
+  const workTypes = [
+    { value: 'Part-time', label: 'Part-time' },
+    { value: 'Freelance', label: 'Freelance Gig' },
+    { value: 'Short-term', label: 'Short-term Project' }
+  ];
+  const remoteTypes = [
+    { value: 'Remote', label: 'Remote (Work from Anywhere)' },
+    { value: 'Hybrid', label: 'Hybrid' },
+    { value: 'On-site', label: 'On-site' }
+  ];
+  const payPeriods = [
+    { value: 'month', label: 'per month' },
+    { value: 'hour', label: 'per hour' },
+    { value: 'project', label: 'per project' },
+    { value: 'day', label: 'per day' }
+  ];
+
   modalRoot.innerHTML = `
     <div class="modal-container" style="max-width: 960px;">
       <div class="modal-header">
         <div>
-          <span class="badge badge-lavender" style="margin-bottom: 4px;">For Employers & Founders</span>
-          <h3 class="modal-title">Post a Student Opportunity</h3>
+          <span class="badge badge-lavender" style="margin-bottom: 4px;">For Employers &amp; Founders</span>
+          <h3 class="modal-title">${isEditing ? 'Edit Job Listing' : 'Post a Student Opportunity'}</h3>
         </div>
         <button class="modal-close-btn" id="close-post-job-btn" aria-label="Close modal">✕</button>
       </div>
 
       <div class="modal-body post-job-modal-grid" style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px;">
-        <!-- Left: Form inputs -->
         <div>
           <div class="form-group">
             <label class="form-label">Job / Gig Title</label>
@@ -104,14 +127,7 @@ export function openPostJobModal() {
             <div class="form-group">
               <label class="form-label">Category</label>
               <select id="job-category-select" class="form-select">
-                <option value="Design" selected>Design</option>
-                <option value="Development">Development</option>
-                <option value="Content Writing">Content Writing</option>
-                <option value="Marketing">Marketing</option>
-                <option value="Tutoring">Tutoring</option>
-                <option value="Video Editing">Video Editing</option>
-                <option value="Social Media">Social Media</option>
-                <option value="Events">Events</option>
+                ${categories.map(c => `<option value="${c}" ${formData.category === c ? 'selected' : ''}>${c}</option>`).join('')}
               </select>
             </div>
           </div>
@@ -120,17 +136,13 @@ export function openPostJobModal() {
             <div class="form-group">
               <label class="form-label">Work Type</label>
               <select id="job-worktype-select" class="form-select">
-                <option value="Part-time" selected>Part-time</option>
-                <option value="Freelance">Freelance Gig</option>
-                <option value="Short-term">Short-term Project</option>
+                ${workTypes.map(w => `<option value="${w.value}" ${formData.workType === w.value ? 'selected' : ''}>${w.label}</option>`).join('')}
               </select>
             </div>
             <div class="form-group">
               <label class="form-label">Work Location</label>
               <select id="job-remotetype-select" class="form-select">
-                <option value="Remote" selected>Remote (Work from Anywhere)</option>
-                <option value="Hybrid">Hybrid</option>
-                <option value="On-site">On-site</option>
+                ${remoteTypes.map(r => `<option value="${r.value}" ${formData.remoteType === r.value ? 'selected' : ''}>${r.label}</option>`).join('')}
               </select>
             </div>
           </div>
@@ -147,10 +159,7 @@ export function openPostJobModal() {
             <div class="form-group">
               <label class="form-label">Pay Period</label>
               <select id="job-payperiod-select" class="form-select">
-                <option value="month" selected>per month</option>
-                <option value="hour">per hour</option>
-                <option value="project">per project</option>
-                <option value="day">per day</option>
+                ${payPeriods.map(p => `<option value="${p.value}" ${formData.payPeriod === p.value ? 'selected' : ''}>${p.label}</option>`).join('')}
               </select>
             </div>
           </div>
@@ -171,7 +180,6 @@ export function openPostJobModal() {
           </div>
         </div>
 
-        <!-- Right: Live Card Preview -->
         <div>
           <h4 style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
             <span>👁</span> Live Card Preview
@@ -190,48 +198,74 @@ export function openPostJobModal() {
       <div class="modal-footer">
         <button class="btn btn-ghost" id="cancel-post-btn">Cancel</button>
         <button class="btn btn-primary btn-lg" id="publish-job-btn">
-          Publish Opportunity 🚀
+          ${isEditing ? 'Save Listing Changes ✓' : 'Publish Opportunity 🚀'}
         </button>
       </div>
     </div>
   `;
 
-  // Attach live update listeners
   function syncForm() {
     formData.title = modalRoot.querySelector('#job-title-input').value;
     formData.company = modalRoot.querySelector('#job-company-input').value;
     formData.category = modalRoot.querySelector('#job-category-select').value;
     formData.workType = modalRoot.querySelector('#job-worktype-select').value;
     formData.remoteType = modalRoot.querySelector('#job-remotetype-select').value;
-    formData.payMin = parseInt(modalRoot.querySelector('#job-paymin-input').value) || 0;
-    formData.payMax = parseInt(modalRoot.querySelector('#job-paymax-input').value) || 0;
+    formData.payMin = parseInt(modalRoot.querySelector('#job-paymin-input').value, 10) || 0;
+    formData.payMax = parseInt(modalRoot.querySelector('#job-paymax-input').value, 10) || 0;
     formData.payPeriod = modalRoot.querySelector('#job-payperiod-select').value;
     formData.timeCommitment = modalRoot.querySelector('#job-hours-input').value;
     formData.description = modalRoot.querySelector('#job-desc-input').value;
-    
+
     const skillsRaw = modalRoot.querySelector('#job-skills-input').value;
     formData.skills = skillsRaw.split(',').map(s => s.trim()).filter(Boolean);
 
     updateLivePreview();
   }
 
-  const inputs = modalRoot.querySelectorAll('input, select, textarea');
-  inputs.forEach(input => input.addEventListener('input', syncForm));
-
+  modalRoot.querySelectorAll('input, select, textarea').forEach(input => input.addEventListener('input', syncForm));
   modalRoot.querySelector('#close-post-job-btn').onclick = () => modalRoot.remove();
   modalRoot.querySelector('#cancel-post-btn').onclick = () => modalRoot.remove();
 
-  modalRoot.querySelector('#publish-job-btn').onclick = () => {
+  modalRoot.querySelector('#publish-job-btn').onclick = async () => {
     syncForm();
     if (!formData.title.trim()) {
       showToast('Please enter a job title', 'warning');
       return;
     }
 
-    const created = appState.postJob(formData);
-    showToast(`Published "${created.title}" successfully!`, 'success');
-    modalRoot.remove();
-    window.location.hash = '#jobs';
+    const publishBtn = modalRoot.querySelector('#publish-job-btn');
+    publishBtn.disabled = true;
+    publishBtn.textContent = isEditing ? 'Saving...' : 'Publishing...';
+
+    try {
+      if (isEditing) {
+        await appState.editJob(existingJob.id, {
+          title: formData.title.trim(),
+          company: formData.company.trim(),
+          companyLogoText: (formData.company.trim() || 'GN').substring(0, 2).toUpperCase(),
+          category: formData.category,
+          workType: formData.workType,
+          remoteType: formData.remoteType,
+          payMin: formData.payMin,
+          payMax: formData.payMax,
+          payPeriod: formData.payPeriod,
+          timeCommitment: formData.timeCommitment,
+          skillsRequired: formData.skills,
+          description: formData.description
+        });
+        showToast(`Updated "${formData.title}"!`, 'success');
+        modalRoot.remove();
+      } else {
+        const created = await appState.postJob(formData);
+        showToast(`Published "${created.title}" to Cloud Firestore!`, 'success');
+        modalRoot.remove();
+        window.location.hash = '#employer';
+      }
+    } catch (err) {
+      publishBtn.disabled = false;
+      publishBtn.textContent = isEditing ? 'Save Listing Changes ✓' : 'Publish Opportunity 🚀';
+      showToast(err?.message || 'Failed to save job listing', 'warning');
+    }
   };
 
   updateLivePreview();

@@ -13,7 +13,7 @@ export function renderCourseCard(course) {
     <div class="course-banner" style="background: ${course.bgGradient || 'var(--brand-soft)'}; cursor: pointer;">
       <div class="course-banner-icon">${course.icon}</div>
       <div style="position: absolute; top: 12px; right: 12px;">
-        <span class="badge badge-lavender" style="background: rgba(255,255,255,0.85); font-weight: 700;">★ ${course.rating}</span>
+        <span class="badge badge-lavender" style="background: rgba(139, 18, 18, 0.85); font-weight: 700;">★ ${course.rating}</span>
       </div>
     </div>
 

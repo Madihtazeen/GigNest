@@ -154,7 +154,11 @@ export function renderDashboardView() {
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 16px;">
-            ${activeCourses.map(c => `
+            ${activeCourses.length === 0 ? `
+              <p style="font-size: 0.85rem; color: var(--text-secondary);">
+                No courses started yet. Start a free course in Learn &amp; Skills to earn verified badges!
+              </p>
+            ` : activeCourses.map(c => `
               <div style="padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle);">
                 <div style="display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px;">
                   <span>${c.title}</span>
